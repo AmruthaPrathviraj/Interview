@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en" x-data="interviewApp()" :class="{ 'dark': darkMode }">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QA Interview & Demo Practice Hub</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Alpine.js CDN -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .perspective-1000 { perspective: 1000px; }
+        .transform-style-3d { transform-style: preserve-3d; }
+        .backface-hidden { backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-100 min-h-screen transition-colors duration-200">
+
+    <!-- Top Navigation -->
+    <header class="sticky top-0 z-50 bg-white/80 dark:bg-gray-800/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3 cursor-pointer" @click="activeTab = 'dashboard'">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/30">
+                    <i class="fa-solid fa-graduation-cap text-lg"></i>
+                </div>
+                <div>
+                    <span class="font-bold text-lg bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">QA Interview Hub</span>
+                    <span class="hidden sm:inline-block text-xs px-2 py-0.5 ml-2 bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 rounded-full font-medium">Pro Edition</span>
+                </div>
+            </div>
+
+            <!-- Desktop Nav Links -->
+            <nav class="hidden md:flex items-center space-x-1">
+                <button @click="activeTab = 'dashboard'" :class="activeTab === 'dashboard' ? 'bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 font-semibold' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'" class="px-3 py-2 rounded-lg text-sm transition">Dashboard</button>
+                <button @click="activeTab = 'questions'" :class="activeTab === 'questions' ? 'bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 font-semibold' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'" class="px-3 py-2 rounded-lg text-sm transition">Question Bank</button>
+                <button @click="activeTab = 'flashcards'" :class="activeTab === 'flashcards' ? 'bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 font-semibold' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'" class="px-3 py-2 rounded-lg text-sm transition">Flashcards</button>
+                <button @click="activeTab = 'mock'" :class="activeTab === 'mock' ? 'bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 font-semibold' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'" class="px-3 py-2 rounded-lg text-sm transition flex items-center space-x-1">
+                    <span>Mock Interview</span>
+                    <span class="flex h-2 w-2 relative">
+                      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                      <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                    </span>
+                </button>
+                <button @click="activeTab = 'bookmarks'" :class="activeTab === 'bookmarks' ? 'bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 font-semibold' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'" class="px-3 py-2 rounded-lg text-sm transition relative">
+                    <span>Bookmarks</span>
+                    <span x-show="bookmarks.length > 0" x-text="bookmarks.length" class="absolute -top-1 -right-1 bg-indigo-600 text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center"></span>
+                </button>
+            </nav>
+
+            <!-- Actions (Search & Dark Mode) -->
+            <div class="flex items-center space-x-3">
+                <button @click="darkMode = !darkMode; localStorage.setItem('darkMode', darkMode)" class="p-2 rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 transition" title="Toggle Theme">
+                    <i class="fa-solid" :class="darkMode ? 'fa-sun text-yellow-400' : 'fa-moon text-gray-600'"></i>
+                </button>
+                <!-- Mobile menu button -->
+                <button @click="mobileMenuOpen = !mobileMenuOpen" class="md:hidden p-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
+                    <i class="fa-solid fa-bars text-lg"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Dropdown -->
+        <div x-show="mobileMenuOpen" @click.away="mobileMenuOpen = false" class="md:hidden bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 pt-2 pb-4 space-y-1">
+            <button @click="activeTab = 'dashboard'; mobileMenuOpen = false" class="block w-full text-left px-3 py-2 rounded-lg text-sm font-medium hover:bg-gray-100 dark:hover:bg-gray-700">Dashboard</button>
+            <button @click="activeTab = 'questions'; mobileMenuOpen = false" class="block w-full text-left px-3 py-2 rounded-lg text-sm font-medium hover:bg-gray-100 dark:hover:bg-gray-700">Question Bank</button>
+            <button @click="activeTab = 'flashcards'; mobileMenuOpen = false" class="block w-full text-left px-3 py-2 rounded-lg text-sm font-medium hover:bg-gray-100 dark:hover:bg-gray-700">Flashcards</button>
+            <button @click="activeTab = 'mock'; mobileMenuOpen = false" class="block w-full text-left px-3 py-2 rounded-lg text-sm font-medium hover:bg-gray-100 dark:hover:bg-gray-700">Mock Interview</button>
+            <button @click="activeTab = 'bookmarks'; mobileMenuOpen = false" class="block w-full text-left px-3 py-2 rounded-lg text-sm font-medium hover:bg-gray-100 dark:hover:bg-gray-700">Bookmarks (<span x-text="bookmarks.length"></span>)</button>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- ================= DASHBOARD TAB ================= -->
+        <div x-show="activeTab === 'dashboard'" class="space-y-8">
+            <!-- Hero Banner -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-600 via-indigo-700 to-violet-800 text-white shadow-2xl p-8 sm:p-12">
+                <div class="absolute -right-10 -bottom-10 w-96 h-96 bg-white/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="relative z-10 max-w-2xl space-y-4">
+                    <span class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/20 text-xs font-medium backdrop-blur-md">
+                        <i class="fa-solid fa-sparkles text-amber-300"></i>
+                        <span>Complete Software Testing Prep</span>
+                    </span>
+                    <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight">Master Your Next Testing Interview & Demo</h1>
+                    <p class="text-indigo-100 text-base sm:text-lg">
+                        Practice essential QA concepts covering Manual Testing, REST APIs, Python Selenium, Playwright Automation, and 15 curated Demo Technical Interview questions.
+                    </p>
+                    <div class="flex flex-wrap gap-4 pt-2">
+                        <button @click="activeTab = 'questions'" class="px-6 py-3 rounded-xl bg-white text-indigo-700 font-semibold hover:bg-indigo-50 transition shadow-lg flex items-center space-x-2">
+                            <i class="fa-solid fa-book-open"></i>
+                            <span>Explore Questions</span>
+                        </button>
+                        <button @click="activeTab = 'mock'" class="px-6 py-3 rounded-xl bg-indigo-500/50 hover:bg-indigo-500/70 border border-white/30 text-white font-semibold transition backdrop-blur-md flex items-center space-x-2">
+                            <i class="fa-solid fa-microphone-lines"></i>
+                            <span>Practice Mock Interview</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm flex items-center space-x-4">
+                    <div class="w-12 h-12 rounded-xl bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-clipboard-question"></i>
+                    </div>
+                    <div>
+                        <p class="text-2xl font-bold" x-text="totalQuestions">35+</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">Total Questions</p>
+                    </div>
+                </div>
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm flex items-center space-x-4">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-layer-group"></i>
+                    </div>
+                    <div>
+                        <p class="text-2xl font-bold">5</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">Core Categories</p>
+                    </div>
+                </div>
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm flex items-center space-x-4">
+                    <div class="w-12 h-12 rounded-xl bg-purple-100 dark:bg-purple-900/40 text-purple-600 dark:text-purple-400 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-id-card"></i>
+                    </div>
+                    <div>
+                        <p class="text-2xl font-bold" x-text="bookmarks.length">0</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">Bookmarked Items</p>
+                    </div>
+                </div>
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm flex items-center space-x-4">
+                    <div class="w-12 h-12 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-bullseye"></i>
+                    </div>
+                    <div>
+                        <p class="text-2xl font-bold">100%</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">Interview Ready</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Categories Showcase -->
+            <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xl font-bold">Explore Interview Categories</h2>
+                    <button @click="activeTab = 'questions'" class="text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">View All →</button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <template x-for="cat in categories" :key="cat.id">
+                        <div @click="selectedCategory = cat.id; activeTab = 'questions'" class="group cursor-pointer bg-white dark:bg-gray-800 p-6 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm hover:shadow-md hover:border-indigo-500/50 transition flex flex-col justify-between">
+                            <div class="space-y-3">
+                                <div class="w-12 h-12 rounded-xl flex items-center justify-center text-white text-lg shadow-md" :class="cat.color">
+                                    <i :class="cat.icon"></i>
+                                </div>
+                                <h3 class="font-bold text-lg group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition" x-text="cat.name"></h3>
+                                <p class="text-xs text-gray-500 dark:text-gray-400" x-text="cat.description"></p>
+                            </div>
+                            <div class="mt-6 flex items-center justify-between text-xs font-semibold text-gray-400">
+                                <span x-text="getQuestionCount(cat.id) + ' Questions'"></span>
+                                <span class="text-indigo-600 dark:text-indigo-400 group-hover:translate-x-1 transition inline-block">Practice now →</span>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= QUESTION BANK TAB ================= -->
+        <div x-show="activeTab === 'questions'" class="space-y-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h1 class="text-2xl font-bold">Question Bank</h1>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Browse and study curated questions & answers across all testing modules.</p>
+                </div>
+                <!-- Search Input -->
+                <div class="relative w-full md:w-80">
+                    <i class="fa-solid fa-search absolute left-3.5 top-3.5 text-gray-400 text-sm"></i>
+                    <input type="text" x-model="searchQuery" placeholder="Search questions or keywords..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+            </div>
+
+            <!-- Category Filter Pills -->
+            <div class="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
+                <button @click="selectedCategory = 'all'" :class="selectedCategory === 'all' ? 'bg-indigo-600 text-white font-semibold' : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:bg-gray-50'" class="px-4 py-2 rounded-xl text-sm transition whitespace-nowrap shadow-sm">All Questions</button>
+                <template x-for="cat in categories" :key="cat.id">
+                    <button @click="selectedCategory = cat.id" :class="selectedCategory === cat.id ? 'bg-indigo-600 text-white font-semibold' : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:bg-gray-50'" class="px-4 py-2 rounded-xl text-sm transition whitespace-nowrap shadow-sm" x-text="cat.name"></button>
+                </template>
+            </div>
+
+            <!-- Questions List -->
+            <div class="space-y-4">
+                <template x-for="(item, index) in filteredQuestions" :key="item.id">
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm p-6 transition hover:shadow-md space-y-4">
+                        <div class="flex items-start justify-between gap-4">
+                            <div class="flex items-start space-x-3">
+                                <span class="flex-shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 font-bold text-sm flex items-center justify-center" x-text="index + 1"></span>
+                                <div>
+                                    <span class="text-xs font-semibold px-2.5 py-1 rounded-full uppercase tracking-wider" :class="getCategoryBadgeClass(item.category)" x-text="getCategoryName(item.category)"></span>
+                                    <h3 class="font-bold text-lg mt-1.5" x-text="item.question"></h3>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <button @click="toggleBookmark(item.id)" class="p-2 rounded-lg text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition" :title="isBookmarked(item.id) ? 'Remove Bookmark' : 'Bookmark Question'">
+                                    <i class="fa-solid fa-bookmark" :class="isBookmarked(item.id) ? 'text-indigo-600 dark:text-indigo-400' : ''"></i>
+                                </button>
+                                <button @click="item.showAnswer = !item.showAnswer" class="px-3 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 text-xs font-semibold hover:bg-indigo-100 transition">
+                                    <span x-text="item.showAnswer ? 'Hide Answer' : 'Show Answer'"></span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Answer Box -->
+                        <div x-show="item.showAnswer" x-transition class="mt-4 pt-4 border-t border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50 p-4 rounded-xl">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">Answer / Model Response:</h4>
+                            <p class="text-sm text-gray-700 dark:text-gray-300 leading-relaxed" x-text="item.answer"></p>
+                            <div x-show="item.guidance" class="mt-3 pt-3 border-t border-gray-200 dark:border-gray-800">
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-500 mb-1">Interview Tip & Guidance:</h4>
+                                <p class="text-xs text-gray-600 dark:text-gray-400" x-text="item.guidance"></p>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- Empty State -->
+                <div x-show="filteredQuestions.length === 0" class="text-center py-16 bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700">
+                    <i class="fa-solid fa-folder-open text-4xl text-gray-300 mb-3"></i>
+                    <p class="text-gray-500 font-medium">No questions found matching your search or category.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= FLASHCARDS TAB ================= -->
+        <div x-show="activeTab === 'flashcards'" class="max-w-2xl mx-auto space-y-6">
+            <div class="text-center space-y-2">
+                <h1 class="text-2xl font-bold">Interactive Flashcards</h1>
+                <p class="text-sm text-gray-500 dark:text-gray-400">Test your recall. Click the card to flip between question and answer.</p>
+            </div>
+
+            <!-- Flashcard Player -->
+            <div class="space-y-6" x-data="flashcardPlayer()">
+                <!-- Category selector for flashcards -->
+                <div class="flex justify-center gap-2 flex-wrap">
+                    <button @click="setFlashcardCategory('all')" :class="fcCategory === 'all' ? 'bg-indigo-600 text-white font-semibold' : 'bg-white dark:bg-gray-800 text-gray-600 border border-gray-200 dark:border-gray-700'" class="px-3 py-1.5 rounded-lg text-xs transition">All (<span x-text="questions.length"></span>)</button>
+                    <template x-for="cat in categories" :key="cat.id">
+                        <button @click="setFlashcardCategory(cat.id)" :class="fcCategory === cat.id ? 'bg-indigo-600 text-white font-semibold' : 'bg-white dark:bg-gray-800 text-gray-600 border border-gray-200 dark:border-gray-700'" class="px-3 py-1.5 rounded-lg text-xs transition" x-text="cat.name"></button>
+                    </template>
+                </div>
+
+                <!-- Card container -->
+                <div class="perspective-1000 h-80 cursor-pointer" @click="flipped = !flipped">
+                    <div class="relative w-full h-full duration-500 transform-style-3d shadow-xl rounded-3xl" :class="flipped ? 'rotate-y-180' : ''">
+                        <!-- Front (Question) -->
+                        <div class="absolute inset-0 w-full h-full bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-3xl p-8 flex flex-col justify-between backface-hidden">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400" x-text="getCategoryName(currentCard.category)"></span>
+                                <span class="text-xs text-gray-400 font-medium" x-text="(currentIndex + 1) + ' / ' + activeCards.length"></span>
+                            </div>
+                            <div class="text-center space-y-2">
+                                <span class="text-xs font-bold uppercase tracking-wider text-gray-400">Question</span>
+                                <h3 class="text-xl font-bold" x-text="currentCard.question"></h3>
+                            </div>
+                            <div class="text-center text-xs text-indigo-600 dark:text-indigo-400 font-medium">
+                                <i class="fa-solid fa-rotate mr-1"></i> Click card to reveal answer
+                            </div>
+                        </div>
+
+                        <!-- Back (Answer) -->
+                        <div class="absolute inset-0 w-full h-full bg-indigo-600 text-white rounded-3xl p-8 flex flex-col justify-between backface-hidden rotate-y-180">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider bg-white/20 text-white">Answer</span>
+                                <span class="text-xs text-indigo-200 font-medium" x-text="(currentIndex + 1) + ' / ' + activeCards.length"></span>
+                            </div>
+                            <div class="text-center space-y-2 overflow-y-auto max-h-40">
+                                <p class="text-base text-indigo-50 leading-relaxed" x-text="currentCard.answer"></p>
+                            </div>
+                            <div class="text-center text-xs text-indigo-200 font-medium">
+                                <i class="fa-solid fa-rotate mr-1"></i> Click card to flip back
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Controls -->
+                <div class="flex items-center justify-between">
+                    <button @click="prevCard()" class="px-5 py-2.5 rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-sm font-semibold hover:bg-gray-50 transition flex items-center space-x-2">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        <span>Previous</span>
+                    </button>
+                    <button @click="shuffleCards()" class="px-4 py-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 text-sm font-semibold hover:bg-indigo-100 transition">
+                        <i class="fa-solid fa-shuffle mr-1"></i> Shuffle
+                    </button>
+                    <button @click="nextCard()" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition flex items-center space-x-2">
+                        <span>Next</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= MOCK INTERVIEW TAB ================= -->
+        <div x-show="activeTab === 'mock'" class="max-w-4xl mx-auto space-y-6" x-data="mockInterview()">
+            <div class="text-center space-y-2">
+                <span class="inline-flex items-center space-x-1 px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">
+                    <i class="fa-solid fa-microphone"></i>
+                    <span>Interactive Demo Interview Simulator</span>
+                </span>
+                <h1 class="text-2xl font-bold">Practice Demo Technical Questions</h1>
+                <p class="text-sm text-gray-500 dark:text-gray-400">Simulate a live QA interview. Pick a question, use the timer to rehearse your answer, then check model responses and expert tips.</p>
+            </div>
+
+            <!-- Simulator Card -->
+            <div class="bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 dark:border-gray-700 shadow-xl p-8 space-y-6">
+                <!-- Top bar: question number & timer -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-gray-100 dark:border-gray-700">
+                    <div>
+                        <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider" x-text="'Question ' + (mockIndex + 1) + ' of ' + demoQuestions.length"></span>
+                        <h2 class="text-xl font-bold mt-1" x-text="demoQuestions[mockIndex].question"></h2>
+                    </div>
+                    <!-- Timer widget -->
+                    <div class="flex items-center space-x-3 bg-gray-50 dark:bg-gray-900 px-4 py-2.5 rounded-2xl border border-gray-200 dark:border-gray-700 self-start sm:self-auto">
+                        <i class="fa-solid fa-stopwatch text-indigo-600 dark:text-indigo-400 text-lg"></i>
+                        <span class="font-mono font-bold text-lg" x-text="formatTime(timerSeconds)"></span>
+                        <div class="flex space-x-1 ml-2">
+                            <button @click="toggleTimer()" class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs hover:bg-indigo-700 transition" :title="timerRunning ? 'Pause' : 'Start'">
+                                <i class="fa-solid" :class="timerRunning ? 'fa-pause' : 'fa-play'"></i>
+                            </button>
+                            <button @click="resetTimer()" class="w-8 h-8 rounded-lg bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300 flex items-center justify-center text-xs hover:bg-gray-300 transition" title="Reset Timer">
+                                <i class="fa-solid fa-rotate-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- User practice notes area -->
+                <div class="space-y-3">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-400">Your Rehearsal Notes / Talking Points:</label>
+                    <textarea x-model="userNotes[mockIndex]" rows="4" placeholder="Type key points you want to mention in your interview answer here..." class="w-full p-4 rounded-2xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                </div>
+
+                <!-- Reveal model answer button & box -->
+                <div class="space-y-4">
+                    <button @click="showModelAnswer = !showModelAnswer" class="w-full py-3 rounded-2xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 font-semibold text-sm hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition flex items-center justify-center space-x-2">
+                        <i class="fa-solid" :class="showModelAnswer ? 'fa-eye-slash' : 'fa-eye'"></i>
+                        <span x-text="showModelAnswer ? 'Hide Expert Answer & Guidance' : 'Reveal Expert Answer & Guidance'"></span>
+                    </button>
+
+                    <div x-show="showModelAnswer" x-transition class="bg-indigo-50/50 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50 p-6 rounded-2xl space-y-4">
+                        <div>
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Model Response:</h4>
+                            <p class="text-sm text-gray-700 dark:text-gray-300 leading-relaxed" x-text="demoQuestions[mockIndex].answer"></p>
+                        </div>
+                        <div class="pt-3 border-t border-indigo-100 dark:border-indigo-900/50">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Interview Tip & Delivery Guidance:</h4>
+                            <p class="text-xs text-gray-600 dark:text-gray-400 leading-relaxed" x-text="demoQuestions[mockIndex].guidance"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigation between mock questions -->
+                <div class="flex items-center justify-between pt-4 border-t border-gray-100 dark:border-gray-700">
+                    <button @click="prevMock()" :disabled="mockIndex === 0" :class="mockIndex === 0 ? 'opacity-50 cursor-not-allowed' : ''" class="px-5 py-2.5 rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-sm font-semibold hover:bg-gray-50 transition flex items-center space-x-2">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        <span>Previous Question</span>
+                    </button>
+                    <span class="text-xs text-gray-400 font-medium" x-text="(mockIndex + 1) + ' / ' + demoQuestions.length"></span>
+                    <button @click="nextMock()" :disabled="mockIndex === demoQuestions.length - 1" :class="mockIndex === demoQuestions.length - 1 ? 'opacity-50 cursor-not-allowed' : ''" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition flex items-center space-x-2">
+                        <span>Next Question</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= BOOKMARKS TAB ================= -->
+        <div x-show="activeTab === 'bookmarks'" class="space-y-6">
+            <div>
+                <h1 class="text-2xl font-bold">Bookmarked Questions</h1>
+                <p class="text-sm text-gray-500 dark:text-gray-400">Review all the questions you have saved for focused preparation.</p>
+            </div>
+
+            <div class="space-y-4" x-show="bookmarkedQuestions.length > 0">
+                <template x-for="(item, index) in bookmarkedQuestions" :key="item.id">
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm p-6 transition hover:shadow-md space-y-4">
+                        <div class="flex items-start justify-between gap-4">
+                            <div class="flex items-start space-x-3">
+                                <span class="flex-shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 font-bold text-sm flex items-center justify-center" x-text="index + 1"></span>
+                                <div>
+                                    <span class="text-xs font-semibold px-2.5 py-1 rounded-full uppercase tracking-wider" :class="getCategoryBadgeClass(item.category)" x-text="getCategoryName(item.category)"></span>
+                                    <h3 class="font-bold text-lg mt-1.5" x-text="item.question"></h3>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <button @click="toggleBookmark(item.id)" class="p-2 rounded-lg text-indigo-600 dark:text-indigo-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition" title="Remove Bookmark">
+                                    <i class="fa-solid fa-bookmark"></i>
+                                </button>
+                                <button @click="item.showAnswer = !item.showAnswer" class="px-3 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 text-xs font-semibold hover:bg-indigo-100 transition">
+                                    <span x-text="item.showAnswer ? 'Hide Answer' : 'Show Answer'"></span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Answer Box -->
+                        <div x-show="item.showAnswer" x-transition class="mt-4 pt-4 border-t border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50 p-4 rounded-xl">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">Answer / Model Response:</h4>
+                            <p class="text-sm text-gray-700 dark:text-gray-300 leading-relaxed" x-text="item.answer"></p>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <!-- Empty Bookmarks -->
+            <div x-show="bookmarkedQuestions.length === 0" class="text-center py-16 bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 space-y-3">
+                <i class="fa-solid fa-bookmark text-4xl text-gray-300"></i>
+                <p class="text-gray-500 font-medium">No bookmarked questions yet.</p>
+                <p class="text-xs text-gray-400">Click the bookmark icon on any question in the Question Bank to save it here.</p>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 mt-16 border-t border-gray-200 dark:border-gray-800 text-center text-xs text-gray-500 dark:text-gray-400">
+        <p>QA Interview & Demo Practice Hub • Built for Software Testing Professionals & Interviewees</p>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        function interviewApp() {
+            return {
+                activeTab: 'dashboard',
+                mobileMenuOpen: false,
+                darkMode: localStorage.getItem('darkMode') === 'true' || false,
+                searchQuery: '',
+                selectedCategory: 'all',
+                bookmarks: JSON.parse(localStorage.getItem('qa_bookmarks')) || [],
+
+                categories: [
+                    { id: 'manual', name: 'Manual Testing', icon: 'fa-solid fa-clipboard-check', color: 'bg-blue-600', description: 'SDLC, STLC, Smoke, Sanity, Regression, Severity & Priority, Defect Lifecycle.' },
+                    { id: 'api', name: 'API Testing', icon: 'fa-solid fa-network-wired', color: 'bg-emerald-600', description: 'REST APIs, HTTP Methods, Status Codes, Postman validation & JSON schemas.' },
+                    { id: 'selenium', name: 'Python Selenium', icon: 'fa-solid fa-robot', color: 'bg-amber-600', description: 'Web automation, Python integration, Waits, Locators & Page Object Model.' },
+                    { id: 'playwright', name: 'Playwright Testing', icon: 'fa-solid fa-bolt', color: 'bg-purple-600', description: 'Modern browser automation, auto-waiting, parallel execution & multiple tabs.' },
+                    { id: 'demo', name: 'Demo Technical', icon: 'fa-solid fa-chalkboard-user', color: 'bg-rose-600', description: '15 curated technical interview questions with expert tips and sample answers.' }
+                ],
+
+                questions: [
+                    // Manual Testing
+                    { id: 1, category: 'manual', question: 'What is SDLC?', answer: 'SDLC is the Software Development Life Cycle: Requirement, Design, Development, Testing, Deployment, and Maintenance.', guidance: 'Explain each phase briefly and emphasize why structured phases ensure product quality.', showAnswer: false },
+                    { id: 2, category: 'manual', question: 'What is STLC?', answer: 'STLC stands for Software Testing Life Cycle comprising: Requirement analysis, Test planning, Test case design, Environment setup, Test execution, Defect reporting, and Test closure.', guidance: 'Highlight that STLC begins early during requirement analysis alongside development planning.', showAnswer: false },
+                    { id: 3, category: 'manual', question: 'Difference between Smoke and Sanity testing?', answer: 'Smoke checks major critical functionality after a build is deployed. Sanity verifies specific fixes or minor code changes to ensure no side effects occurred.', guidance: 'Use a brief analogy: Smoke test is checking if the car engine starts; Sanity test is verifying that fixing the headlight switch didn\'t break the indicators.', showAnswer: false },
+                    { id: 4, category: 'manual', question: 'What is Regression Testing?', answer: 'Re-testing existing functionality to ensure new code changes, enhancements, or bug fixes have not introduced unintended defects.', guidance: 'Explain how automated regression suites save time in agile sprints.', showAnswer: false },
+                    { id: 5, category: 'manual', question: 'What is Severity vs Priority?', answer: 'Severity measures the technical impact of a defect on the system (e.g., Critical, Major, Minor). Priority indicates how quickly the defect needs to be fixed based on business urgency (e.g., High, Medium, Low).', guidance: 'Give a classic example: A typo in the company logo on the homepage has Low Severity (minor visual flaw) but High Priority (client-facing embarrassment).', showAnswer: false },
+                    { id: 6, category: 'manual', question: 'What is the Defect Life Cycle?', answer: 'New → Assigned → Open → Fixed → Retest → Closed (or Reopened if the fix failed).', guidance: 'Walk through the status flow and mention how bugs are tracked in tools like Jira.', showAnswer: false },
+                    { id: 7, category: 'manual', question: 'What is your Agile experience?', answer: 'Worked in Scrum ceremonies: daily stand-ups, sprint planning, backlog grooming, test execution, defect tracking, and sprint retrospectives.', guidance: 'Emphasize cross-functional collaboration with developers and product owners.', showAnswer: false },
+                    { id: 8, category: 'manual', question: 'What tools have you used?', answer: 'Jira for bug tracking & project management, qTest for test management, Postman for API validation, and SQL basics for database verification.', guidance: 'Mention practical day-to-day usage of these tools in your past projects.', showAnswer: false },
+
+                    // API Testing
+                    { id: 9, category: 'api', question: 'What is an API?', answer: 'An API (Application Programming Interface) allows two software applications to communicate with each other over a network.', guidance: 'Use the restaurant waiter analogy: client is customer, API is waiter taking order to kitchen (server).', showAnswer: false },
+                    { id: 10, category: 'api', question: 'What is REST API?', answer: 'REST (Representational State Transfer) is an architectural style that uses standard HTTP methods like GET, POST, PUT, DELETE for CRUD operations.', guidance: 'Mention statelessness and JSON/XML response payloads.', showAnswer: false },
+                    { id: 11, category: 'api', question: 'Common HTTP status codes?', answer: '200 OK (Success), 201 Created (Resource created), 400 Bad Request (Invalid input), 401 Unauthorized (Auth required), 404 Not Found (Endpoint not found), 500 Internal Server Error (Server crash).', guidance: 'Categorize them clearly: 2xx success, 4xx client errors, 5xx server errors.', showAnswer: false },
+                    { id: 12, category: 'api', question: 'What do you validate in API testing?', answer: 'Status code, response body data, JSON schema, response headers, response time, and error messages for negative test cases.', guidance: 'Emphasize that API testing goes beyond status codes to deep payload verification.', showAnswer: false },
+                    { id: 13, category: 'api', question: 'What tool do you use for API testing?', answer: 'Postman for request execution, environment variables, automated test scripts (Chai assertions), and collection runner.', guidance: 'Highlight experience writing automated validation scripts in Postman.', showAnswer: false },
+
+                    // Python Selenium
+                    { id: 14, category: 'selenium', question: 'What is Selenium?', answer: 'Selenium is an open-source automation framework used for testing web applications across various browsers and platforms.', guidance: 'Mention Selenium WebDriver as the primary component for browser interaction.', showAnswer: false },
+                    { id: 15, category: 'selenium', question: 'Why use Python with Selenium?', answer: 'Python offers clean, readable syntax, easy maintenance, and robust integration with testing frameworks like PyTest.', guidance: 'Highlight productivity and developer-friendly syntax.', showAnswer: false },
+                    { id: 16, category: 'selenium', question: 'Difference between implicit and explicit wait?', answer: 'Implicit wait sets a default timeout globally for all element searches. Explicit wait pauses execution until a specific condition (e.g., element to be clickable) is met for a particular element.', guidance: 'Advise using explicit waits to avoid flakiness in dynamic web applications.', showAnswer: false },
+                    { id: 17, category: 'selenium', question: 'How do you locate elements in Selenium?', answer: 'Using locators such as ID, Name, XPath, CSS Selector, Class Name, and Link Text.', guidance: 'Explain why relative XPaths and CSS selectors are preferred over absolute XPaths.', showAnswer: false },
+                    { id: 18, category: 'selenium', question: 'What is Page Object Model (POM)?', answer: 'POM is a design pattern that creates an object repository for web UI elements. It separates page locators and actions from test scripts for better maintainability.', guidance: 'Explain how POM reduces code duplication when UI changes occur.', showAnswer: false },
+
+                    // Playwright
+                    { id: 19, category: 'playwright', question: 'What is Playwright?', answer: 'Playwright is a modern, fast end-to-end testing framework created by Microsoft supporting Chromium, Firefox, and WebKit.', guidance: 'Mention that it runs tests across all modern rendering engines with a single API.', showAnswer: false },
+                    { id: 20, category: 'playwright', question: 'Advantages of Playwright?', answer: 'Fast execution, built-in auto-waiting, cross-browser support, parallel execution, network interception, and robust test generation tools.', guidance: 'Emphasize auto-waiting which eliminates flaky explicit sleep statements.', showAnswer: false },
+                    { id: 21, category: 'playwright', question: 'Can Playwright handle multiple tabs/windows?', answer: 'Yes, Playwright easily handles multiple tabs, multiple pages, and multiple browser contexts within a single test script.', guidance: 'Explain browser contexts which provide isolated session profiles.', showAnswer: false },
+                    { id: 22, category: 'playwright', question: 'What languages does Playwright support?', answer: 'JavaScript, TypeScript, Python, Java, and .NET (C#).', guidance: 'Show versatility depending on project tech stack.', showAnswer: false },
+                    { id: 23, category: 'playwright', question: 'Difference between Selenium and Playwright?', answer: 'Playwright features native auto-waiting, faster execution speeds via direct browser channels, and built-in tracing. Selenium relies on WebDriver protocol and older architecture.', guidance: 'Compare modern developer experience and reliability.', showAnswer: false },
+
+                    // Demo Technical Questions
+                    { id: 24, category: 'demo', question: '1. Tell me about yourself.', answer: 'Briefly summarize your QA background, experience in manual and automation testing (Python Selenium / Playwright), tools used (Jira, Postman), and your passion for software quality.', guidance: 'Keep it professional, structured around past experience, key achievements, and eagerness for this role.', showAnswer: false },
+                    { id: 25, category: 'demo', question: '2. What are your daily testing activities?', answer: 'Reviewing user stories/requirements, participating in daily stand-ups, writing and updating test cases, executing tests, logging bugs in Jira, and collaborating with developers.', guidance: 'Demonstrate active sprint participation and thoroughness.', showAnswer: false },
+                    { id: 26, category: 'demo', question: '3. How do you write test cases?', answer: 'Based on requirements and acceptance criteria, covering positive scenarios, negative testing, boundary value analysis, preconditions, steps, and expected results.', guidance: 'Mention traceability to user stories.', showAnswer: false },
+                    { id: 27, category: 'demo', question: '4. How do you report defects?', answer: 'Log detailed bug reports in Jira with clear summary, reproduction steps, expected vs actual results, logs, screenshots, severity, and priority.', guidance: 'Emphasize clarity to help developers reproduce and fix issues quickly.', showAnswer: false },
+                    { id: 28, category: 'demo', question: '5. Explain regression testing with an example.', answer: 'Re-testing the application after code changes. Example: After updating payment gateway integration, we run regression tests on login, shopping cart, and checkout flow.', guidance: 'Explain how regression prevents unintended side effects.', showAnswer: false },
+                    { id: 29, category: 'demo', question: '6. How do you test an API?', answer: 'Send HTTP requests using Postman, validate status codes, inspect JSON response structure, check headers, response time, and test negative payloads.', guidance: 'Mention automation of API tests in CI/CD.', showAnswer: false },
+                    { id: 30, category: 'demo', question: '7. What is JSON?', answer: 'JSON (JavaScript Object Notation) is a lightweight, text-based data-interchange format using key-value pairs, widely used in REST APIs.', guidance: 'Show familiarity with parsing JSON payloads.', showAnswer: false },
+                    { id: 31, category: 'demo', question: '8. What are Selenium waits?', answer: 'Implicit wait (global timeout for element search), explicit wait (waiting for specific conditions like element to be clickable), and fluent wait.', guidance: 'Advise explicit wait as best practice.', showAnswer: false },
+                    { id: 32, category: 'demo', question: '9. What is XPath?', answer: 'XPath is an XML path language used for querying nodes in XML and HTML documents. Relative XPath is preferred over absolute XPath.', guidance: 'Mention robust attribute-based relative XPaths.', showAnswer: false },
+                    { id: 33, category: 'demo', question: '10. How do you handle dynamic elements?', answer: 'Using relative XPaths with functions like contains(), starts-with(), or parent/child/following axes instead of relying on auto-generated IDs.', guidance: 'Highlight resilience against UI changes.', showAnswer: false },
+                    { id: 34, category: 'demo', question: '11. What is Playwright?', answer: 'A modern, high-performance browser automation framework by Microsoft supporting auto-waiting, multi-tab contexts, and web-first assertions.', guidance: 'Highlight modern test runner capabilities.', showAnswer: false },
+                    { id: 35, category: 'demo', question: '12. Why do you want to move into automation?', answer: 'To increase test coverage, reduce repetitive manual execution time, execute faster in CI/CD pipelines, and scale testing effectively.', guidance: 'Connect automation ROI to agile delivery speed.', showAnswer: false },
+                    { id: 36, category: 'demo', question: '13. What challenges have you faced in testing?', answer: 'Dealing with flaky tests, changing requirements late in sprints, and dynamic elements; solved through robust explicit waits, early requirement review, and modular test design.', guidance: 'Show problem-solving mindset and adaptability.', showAnswer: false },
+                    { id: 37, category: 'demo', question: '14. How do you prioritize test cases?', answer: 'Based on business impact, critical user journeys (happy paths), risk assessment, and frequency of feature usage.', guidance: 'Align prioritization with business value.', showAnswer: false },
+                    { id: 38, category: 'demo', question: '15. Do you have any questions for us?', answer: 'Ask about the team QA process, tech stack, automation coverage goals, CI/CD pipeline setup, or expectations for the first 30 days.', guidance: 'Shows genuine interest and proactive engagement.', showAnswer: false }
+                ],
+
+                get filteredQuestions() {
+                    return this.questions.filter(q => {
+                        const matchesCategory = this.selectedCategory === 'all' || q.category === this.selectedCategory;
+                        const matchesSearch = this.searchQuery === '' || 
+                            q.question.toLowerCase().includes(this.searchQuery.toLowerCase()) || 
+                            q.answer.toLowerCase().includes(this.searchQuery.toLowerCase());
+                        return matchesCategory && matchesSearch;
+                    });
+                },
+
+                get bookmarkedQuestions() {
+                    return this.questions.filter(q => this.bookmarks.includes(q.id));
+                },
+
+                get totalQuestions() {
+                    return this.questions.length;
+                },
+
+                getQuestionCount(catId) {
+                    return this.questions.filter(q => q.category === catId).length;
+                },
+
+                getCategoryName(catId) {
+                    const cat = this.categories.find(c => c.id === catId);
+                    return cat ? cat.name : catId;
+                },
+
+                getCategoryBadgeClass(catId) {
+                    switch(catId) {
+                        case 'manual': return 'bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300';
+                        case 'api': return 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300';
+                        case 'selenium': return 'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300';
+                        case 'playwright': return 'bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300';
+                        case 'demo': return 'bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300';
+                        default: return 'bg-gray-100 text-gray-700';
+                    }
+                },
+
+                toggleBookmark(id) {
+                    if (this.bookmarks.includes(id)) {
+                        this.bookmarks = this.bookmarks.filter(b => b !== id);
+                    } else {
+                        this.bookmarks.push(id);
+                    }
+                    localStorage.setItem('qa_bookmarks', JSON.stringify(this.bookmarks));
+                },
+
+                isBookmarked(id) {
+                    return this.bookmarks.includes(id);
+                }
+            }
+        }
+
+        function flashcardPlayer() {
+            return {
+                fcCategory: 'all',
+                currentIndex: 0,
+                flipped: false,
+
+                get activeCards() {
+                    const allQ = Alpine.raw(Alpine.store('questions') || document.querySelector('body').__x?.$data.questions || window.appQuestions || []);
+                    // Fallback to accessing data from parent app context
+                    const appData = document.querySelector('body').__x?.$data;
+                    const questionsList = appData ? appData.questions : [];
+                    if (this.fcCategory === 'all') return questionsList;
+                    return questionsList.filter(q => q.category === this.fcCategory);
+                },
+
+                get currentCard() {
+                    const cards = this.activeCards;
+                    if (cards.length === 0) return { question: 'No questions', answer: 'None', category: 'none' };
+                    if (this.currentIndex >= cards.length) this.currentIndex = 0;
+                    return cards[this.currentIndex];
+                },
+
+                setFlashcardCategory(cat) {
+                    this.fcCategory = cat;
+                    this.currentIndex = 0;
+                    this.flipped = false;
+                },
+
+                nextCard() {
+                    this.flipped = false;
+                    const len = this.activeCards.length;
+                    if (len > 0) {
+                        this.currentIndex = (this.currentIndex + 1) % len;
+                    }
+                },
+
+                prevCard() {
+                    this.flipped = false;
+                    const len = this.activeCards.length;
+                    if (len > 0) {
+                        this.currentIndex = (this.currentIndex - 1 + len) % len;
+                    }
+                },
+
+                shuffleCards() {
+                    this.flipped = false;
+                    this.currentIndex = Math.floor(Math.random() * this.activeCards.length);
+                }
+            }
+        }
+
+        function mockInterview() {
+            return {
+                mockIndex: 0,
+                timerSeconds: 120, // 2 minutes default per question
+                timerRunning: false,
+                timerInterval: null,
+                showModelAnswer: false,
+                userNotes: {},
+
+                get demoQuestions() {
+                    const appData = document.querySelector('body').__x?.$data;
+                    const questionsList = appData ? appData.questions : [];
+                    return questionsList.filter(q => q.category === 'demo');
+                },
+
+                formatTime(sec) {
+                    const m = Math.floor(sec / 60);
+                    const s = sec % 60;
+                    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+                },
+
+                toggleTimer() {
+                    if (this.timerRunning) {
+                        clearInterval(this.timerInterval);
+                        this.timerRunning = false;
+                    } else {
+                        this.timerRunning = true;
+                        this.timerInterval = setInterval(() => {
+                            if (this.timerSeconds > 0) {
+                                this.timerSeconds--;
+                            } else {
+                                clearInterval(this.timerInterval);
+                                this.timerRunning = false;
+                            }
+                        }, 1000);
+                    }
+                },
+
+                resetTimer() {
+                    clearInterval(this.timerInterval);
+                    this.timerRunning = false;
+                    this.timerSeconds = 120;
+                },
+
+                nextMock() {
+                    if (this.mockIndex < this.demoQuestions.length - 1) {
+                        this.mockIndex++;
+                        this.resetTimer();
+                        this.showModelAnswer = false;
+                    }
+                },
+
+                prevMock() {
+                    if (this.mockIndex > 0) {
+                        this.mockIndex--;
+                        this.resetTimer();
+                        this.showModelAnswer = false;
+                    }
+                }
+            }
+        }
+    </script>
+</body>
+</html>
