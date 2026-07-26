@@ -107,7 +107,7 @@
                     </span>
                     <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight">Master Your Next Testing Interview & Demo</h1>
                     <p class="text-indigo-100 text-base sm:text-lg">
-                        Practice essential QA concepts covering Manual Testing, REST APIs, Python Selenium, Playwright Automation, and 15 curated Demo Technical Interview questions.
+                        Practice essential QA concepts covering Manual Testing, REST APIs, Python Selenium, Playwright Automation, real-world testing scenarios, and curated Demo Technical Interview questions.
                     </p>
                     <div class="flex flex-wrap gap-4 pt-2">
                         <button @click="activeTab = 'questions'" class="px-6 py-3 rounded-xl bg-white text-indigo-700 font-semibold hover:bg-indigo-50 transition shadow-lg flex items-center space-x-2">
@@ -138,7 +138,7 @@
                         <i class="fa-solid fa-layer-group"></i>
                     </div>
                     <div>
-                        <p class="text-2xl font-bold">5</p>
+                        <p class="text-2xl font-bold" x-text="categories.length">6</p>
                         <p class="text-xs text-gray-500 dark:text-gray-400">Core Categories</p>
                     </div>
                 </div>
@@ -325,10 +325,10 @@
             <div class="text-center space-y-2">
                 <span class="inline-flex items-center space-x-1 px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">
                     <i class="fa-solid fa-microphone"></i>
-                    <span>Interactive Demo Interview Simulator</span>
+                    <span>Interactive Demo & Scenario Interview Simulator</span>
                 </span>
-                <h1 class="text-2xl font-bold">Practice Demo Technical Questions</h1>
-                <p class="text-sm text-gray-500 dark:text-gray-400">Simulate a live QA interview. Pick a question, use the timer to rehearse your answer, then check model responses and expert tips.</p>
+                <h1 class="text-2xl font-bold">Practice Demo & Scenario Questions</h1>
+                <p class="text-sm text-gray-500 dark:text-gray-400">Simulate a live QA interview. Pick a technical or scenario-based testing question, use the timer to rehearse your answer, then check model responses and expert tips.</p>
             </div>
 
             <!-- Simulator Card -->
@@ -457,12 +457,18 @@
                 selectedCategory: 'all',
                 bookmarks: JSON.parse(localStorage.getItem('qa_bookmarks')) || [],
 
+                init() {
+                    window.qaInterviewApp = this;
+                    window.appQuestions = this.questions;
+                },
+
                 categories: [
                     { id: 'manual', name: 'Manual Testing', icon: 'fa-solid fa-clipboard-check', color: 'bg-blue-600', description: 'SDLC, STLC, Smoke, Sanity, Regression, Severity & Priority, Defect Lifecycle.' },
                     { id: 'api', name: 'API Testing', icon: 'fa-solid fa-network-wired', color: 'bg-emerald-600', description: 'REST APIs, HTTP Methods, Status Codes, Postman validation & JSON schemas.' },
                     { id: 'selenium', name: 'Python Selenium', icon: 'fa-solid fa-robot', color: 'bg-amber-600', description: 'Web automation, Python integration, Waits, Locators & Page Object Model.' },
                     { id: 'playwright', name: 'Playwright Testing', icon: 'fa-solid fa-bolt', color: 'bg-purple-600', description: 'Modern browser automation, auto-waiting, parallel execution & multiple tabs.' },
-                    { id: 'demo', name: 'Demo Technical', icon: 'fa-solid fa-chalkboard-user', color: 'bg-rose-600', description: '15 curated technical interview questions with expert tips and sample answers.' }
+                    { id: 'demo', name: 'Demo Technical', icon: 'fa-solid fa-chalkboard-user', color: 'bg-rose-600', description: '25 curated technical interview questions with expert tips and sample answers.' },
+                    { id: 'scenarios', name: 'Testing Scenarios', icon: 'fa-solid fa-vial-circle-check', color: 'bg-teal-600', description: 'Real-world scenario-based QA questions for manual, API, automation, and release testing.' }
                 ],
 
                 questions: [
@@ -497,6 +503,31 @@
                     { id: 22, category: 'playwright', question: 'What languages does Playwright support?', answer: 'JavaScript, TypeScript, Python, Java, and .NET (C#).', guidance: 'Show versatility depending on project tech stack.', showAnswer: false },
                     { id: 23, category: 'playwright', question: 'Difference between Selenium and Playwright?', answer: 'Playwright features native auto-waiting, faster execution speeds via direct browser channels, and built-in tracing. Selenium relies on WebDriver protocol and older architecture.', guidance: 'Compare modern developer experience and reliability.', showAnswer: false },
 
+
+                    { id: 39, category: 'manual', question: 'What is the difference between a Test Plan and a Test Strategy?', answer: 'A Test Strategy is a high-level organizational approach for testing, while a Test Plan is project-specific and defines scope, schedule, resources, risks, entry/exit criteria, and deliverables.', guidance: 'Interviewers like clear separation: strategy is broader and long-term; plan is detailed for one project or release.', showAnswer: false },
+                    { id: 40, category: 'manual', question: 'What are entry criteria and exit criteria in testing?', answer: 'Entry criteria are conditions that must be met before testing starts, such as approved requirements, stable build, and available test environment. Exit criteria define when testing can stop, such as required pass percentage, closed critical defects, and signed-off test summary.', guidance: 'Give practical examples from sprint testing or release testing.', showAnswer: false },
+                    { id: 41, category: 'manual', question: 'Explain Boundary Value Analysis with an example.', answer: 'Boundary Value Analysis focuses on values at the edges of valid and invalid ranges because defects often occur there. If age must be 18 to 60, test 17, 18, 19, 59, 60, and 61.', guidance: 'Pair this with equivalence partitioning to show strong test design knowledge.', showAnswer: false },
+                    { id: 42, category: 'manual', question: 'What is exploratory testing?', answer: 'Exploratory testing is simultaneous learning, test design, and test execution where the tester investigates the application without fully scripted steps to discover hidden defects and usability issues.', guidance: 'Mention that it complements scripted testing and should still be documented with notes and defects.', showAnswer: false },
+                    { id: 43, category: 'manual', question: 'What is User Acceptance Testing (UAT)?', answer: 'UAT is validation performed by business users or end users to confirm the product meets business needs and acceptance criteria before production release.', guidance: 'Clarify that QA supports UAT by preparing data, explaining flows, and triaging issues.', showAnswer: false },
+
+                    { id: 44, category: 'api', question: 'How do you test API authentication and authorization?', answer: 'Validate valid token access, missing token, expired token, malformed token, insufficient role permissions, and attempts to access another user\'s data. Also verify correct 401 and 403 responses.', guidance: 'Differentiate authentication (who you are) from authorization (what you can access).', showAnswer: false },
+                    { id: 45, category: 'api', question: 'What is API schema validation?', answer: 'Schema validation checks that the response structure, field names, data types, required properties, and nested objects match the expected contract.', guidance: 'Mention JSON Schema and contract testing to catch breaking changes early.', showAnswer: false },
+                    { id: 46, category: 'api', question: 'How do you test pagination in an API?', answer: 'Verify page size, page number or cursor behavior, total counts, sorting consistency, boundary pages, empty results, invalid page values, and duplicate or missing records across pages.', guidance: 'Include data consistency checks when records are added or removed during pagination.', showAnswer: false },
+                    { id: 47, category: 'api', question: 'What is idempotency in APIs?', answer: 'Idempotency means making the same request multiple times produces the same server state. GET, PUT, and DELETE are typically idempotent, while POST may require an idempotency key for safe retries.', guidance: 'Use payment or order creation retry examples to show why this matters.', showAnswer: false },
+                    { id: 48, category: 'api', question: 'How do you validate API response time and performance?', answer: 'Define acceptable SLA thresholds, execute repeated requests, measure average and percentile response times, validate under realistic data volumes, and investigate slow endpoints with logs or monitoring.', guidance: 'Mention that performance assertions should be realistic and environment-aware.', showAnswer: false },
+
+                    { id: 49, category: 'selenium', question: 'What is a StaleElementReferenceException and how do you handle it?', answer: 'It occurs when an element reference is no longer attached to the current DOM, often after page refresh or dynamic updates. Re-locate the element, use explicit waits, and avoid storing elements too early.', guidance: 'Avoid saying only try-catch; explain the root cause and stable fix.', showAnswer: false },
+                    { id: 50, category: 'selenium', question: 'How do you handle frames and iframes in Selenium?', answer: 'Switch into the frame using index, name/id, or WebElement before interacting with elements inside it, then switch back to default content after completion.', guidance: 'Mention explicit wait for frame availability before switching.', showAnswer: false },
+                    { id: 51, category: 'selenium', question: 'How do you design data-driven tests in Selenium with Python?', answer: 'Separate test data from scripts using CSV, Excel, JSON, or fixtures. Parameterize tests in PyTest so the same test logic runs with multiple input combinations.', guidance: 'Explain that data-driven testing improves coverage and reduces duplicate scripts.', showAnswer: false },
+                    { id: 52, category: 'selenium', question: 'What are PyTest fixtures and why are they useful?', answer: 'Fixtures provide reusable setup and teardown logic such as launching browsers, logging in, creating test data, and cleanup. They improve maintainability and reduce repeated code.', guidance: 'Mention fixture scope such as function, class, module, or session.', showAnswer: false },
+                    { id: 53, category: 'selenium', question: 'How do you capture screenshots on test failure?', answer: 'Configure the test framework to capture screenshots in teardown or hooks when a test fails, save them with meaningful names, and attach them to reports such as Allure or HTML reports.', guidance: 'This shows practical automation debugging and reporting experience.', showAnswer: false },
+
+                    { id: 54, category: 'playwright', question: 'What are Playwright locators and why are they preferred?', answer: 'Locators are Playwright\'s recommended way to find and interact with elements. They are strict, auto-waiting, retryable, and encourage user-facing selectors like role, text, label, and test id.', guidance: 'Mention getByRole and getByTestId for stable, readable tests.', showAnswer: false },
+                    { id: 55, category: 'playwright', question: 'What is Playwright Trace Viewer?', answer: 'Trace Viewer is a debugging tool that records test execution snapshots, actions, network calls, console logs, and screenshots so failures can be analyzed step by step.', guidance: 'Great answer for debugging flaky CI failures.', showAnswer: false },
+                    { id: 56, category: 'playwright', question: 'How do you mock or intercept network requests in Playwright?', answer: 'Use route interception to mock responses, block resources, simulate API errors, or validate outgoing requests. This helps test UI behavior without depending on unstable backend services.', guidance: 'Give examples such as mocking a 500 error or returning an empty search result.', showAnswer: false },
+                    { id: 57, category: 'playwright', question: 'How do Playwright fixtures help in test automation?', answer: 'Fixtures manage reusable setup such as browser pages, authenticated states, test data, API clients, and teardown. They keep tests clean and consistent.', guidance: 'Compare with PyTest-style setup to connect concepts if you know Python.', showAnswer: false },
+                    { id: 58, category: 'playwright', question: 'How do you reduce flaky Playwright tests?', answer: 'Use web-first assertions, avoid hard sleeps, prefer stable locators, isolate test data, mock unstable dependencies when appropriate, review traces, and keep tests independent.', guidance: 'Highlight prevention, not just retries.', showAnswer: false },
+
                     // Demo Technical Questions
                     { id: 24, category: 'demo', question: '1. Tell me about yourself.', answer: 'Briefly summarize your QA background, experience in manual and automation testing (Python Selenium / Playwright), tools used (Jira, Postman), and your passion for software quality.', guidance: 'Keep it professional, structured around past experience, key achievements, and eagerness for this role.', showAnswer: false },
                     { id: 25, category: 'demo', question: '2. What are your daily testing activities?', answer: 'Reviewing user stories/requirements, participating in daily stand-ups, writing and updating test cases, executing tests, logging bugs in Jira, and collaborating with developers.', guidance: 'Demonstrate active sprint participation and thoroughness.', showAnswer: false },
@@ -512,7 +543,34 @@
                     { id: 35, category: 'demo', question: '12. Why do you want to move into automation?', answer: 'To increase test coverage, reduce repetitive manual execution time, execute faster in CI/CD pipelines, and scale testing effectively.', guidance: 'Connect automation ROI to agile delivery speed.', showAnswer: false },
                     { id: 36, category: 'demo', question: '13. What challenges have you faced in testing?', answer: 'Dealing with flaky tests, changing requirements late in sprints, and dynamic elements; solved through robust explicit waits, early requirement review, and modular test design.', guidance: 'Show problem-solving mindset and adaptability.', showAnswer: false },
                     { id: 37, category: 'demo', question: '14. How do you prioritize test cases?', answer: 'Based on business impact, critical user journeys (happy paths), risk assessment, and frequency of feature usage.', guidance: 'Align prioritization with business value.', showAnswer: false },
-                    { id: 38, category: 'demo', question: '15. Do you have any questions for us?', answer: 'Ask about the team QA process, tech stack, automation coverage goals, CI/CD pipeline setup, or expectations for the first 30 days.', guidance: 'Shows genuine interest and proactive engagement.', showAnswer: false }
+                    { id: 38, category: 'demo', question: '15. Do you have any questions for us?', answer: 'Ask about the team QA process, tech stack, automation coverage goals, CI/CD pipeline setup, or expectations for the first 30 days.', guidance: 'Shows genuine interest and proactive engagement.', showAnswer: false },
+                    { id: 59, category: 'demo', question: '16. Scenario: A developer says the bug cannot be reproduced. What do you do?', answer: 'Re-check the steps, confirm test data and environment, capture screen recording/logs/network details, compare with expected behavior, try another browser or user role, and collaborate with the developer to reproduce it live if needed.', guidance: 'Show calm collaboration and evidence-based communication.', showAnswer: false },
+                    { id: 60, category: 'demo', question: '17. Scenario: You have only one day to test a large release. How do you approach it?', answer: 'Start with risk-based prioritization: critical business flows, recent changes, high-impact integrations, previous defect areas, and smoke/regression checks. Communicate scope, assumptions, and residual risks clearly.', guidance: 'Interviewers want prioritization and communication, not trying to test everything blindly.', showAnswer: false },
+                    { id: 61, category: 'demo', question: '18. Scenario: Requirements are unclear. What is your next step?', answer: 'Identify ambiguities, ask clarifying questions to the BA/Product Owner, document assumptions, review acceptance criteria, and avoid finalizing test cases until key behavior is confirmed.', guidance: 'Demonstrate proactive requirement analysis.', showAnswer: false },
+                    { id: 62, category: 'demo', question: '19. Scenario: Automation tests are failing in CI but passing locally. What would you check?', answer: 'Compare browser versions, environment variables, test data, timing, headless mode behavior, dependencies, parallel execution conflicts, screenshots, videos, traces, and CI logs.', guidance: 'Present a systematic debugging checklist.', showAnswer: false },
+                    { id: 63, category: 'demo', question: '20. Scenario: Production has a critical defect after release. What is your role as QA?', answer: 'Help reproduce and document the issue, identify affected scope, support impact analysis, verify hotfix in a controlled environment, run targeted regression, and contribute to root-cause and process improvement.', guidance: 'Avoid blaming; focus on recovery and prevention.', showAnswer: false },
+                    { id: 64, category: 'demo', question: '21. How do you explain testing progress to non-technical stakeholders?', answer: 'Use simple metrics and risks: test cases executed, pass/fail count, critical defects open, blocked items, areas tested, remaining scope, release readiness, and clear go/no-go recommendation.', guidance: 'Show you can communicate beyond the QA team.', showAnswer: false },
+                    { id: 65, category: 'demo', question: '22. How do you decide what to automate first?', answer: 'Automate stable, repetitive, high-value, business-critical regression flows with predictable outcomes. Avoid automating highly volatile UI or one-time tests first.', guidance: 'Connect automation selection to ROI.', showAnswer: false },
+                    { id: 66, category: 'demo', question: '23. What makes a good bug report?', answer: 'A good bug report is clear, reproducible, and complete: concise title, environment, test data, steps, expected result, actual result, severity, priority, attachments, and logs.', guidance: 'Mention that good reports reduce back-and-forth and speed up fixes.', showAnswer: false },
+                    { id: 67, category: 'demo', question: '24. Scenario: Your test case passes but the user still reports a usability issue. How do you respond?', answer: 'Acknowledge that functional correctness is not enough, reproduce the user journey, collect feedback, raise a usability defect or improvement, and update test cases to include user experience expectations.', guidance: 'Shows customer-focused quality mindset.', showAnswer: false },
+                    { id: 68, category: 'demo', question: '25. How do you keep your testing knowledge current?', answer: 'Follow testing communities, read tool documentation, practice automation, review release notes, learn from defects, and continuously improve test design and debugging skills.', guidance: 'Keep this answer personal and authentic.', showAnswer: false },
+
+                    // Scenario-Based Testing Practice
+                    { id: 69, category: 'scenarios', question: 'Scenario: Test a login page with username, password, remember me, and forgot password links.', answer: 'Cover valid login, invalid username/password, blank fields, boundary lengths, password masking, account lockout, remember me persistence, forgot password navigation, session timeout, SQL/script injection, accessibility labels, and browser/device compatibility.', guidance: 'Structure by functional, negative, security, usability, and compatibility tests.', showAnswer: false },
+                    { id: 70, category: 'scenarios', question: 'Scenario: Test an e-commerce checkout flow.', answer: 'Validate cart items, price calculations, coupons, taxes, shipping, address validation, payment success/failure, order confirmation, inventory update, email notification, cancellation, guest checkout, and recovery from network interruption.', guidance: 'Always include payment failure and order consistency checks.', showAnswer: false },
+                    { id: 71, category: 'scenarios', question: 'Scenario: Test password reset functionality.', answer: 'Check valid email flow, unregistered email handling, expired token, reused token, password policy, confirm password mismatch, email delivery, link security, rate limiting, and login with old versus new password.', guidance: 'Security and token behavior are key in this scenario.', showAnswer: false },
+                    { id: 72, category: 'scenarios', question: 'Scenario: Test file upload for PDF, PNG, and JPG files with a 5 MB limit.', answer: 'Test allowed formats, unsupported formats, file size below/at/above 5 MB, empty file, duplicate upload, filename special characters, progress indicator, cancel upload, preview/download, virus-scan failure, and permission errors.', guidance: 'Mention both frontend validation and backend validation.', showAnswer: false },
+                    { id: 73, category: 'scenarios', question: 'Scenario: Test search functionality in a shopping app.', answer: 'Validate exact match, partial match, case-insensitive search, spelling mistakes, filters, sorting, no results, special characters, pagination, search suggestions, performance, and relevance of displayed results.', guidance: 'Add analytics or recent search history if the product supports it.', showAnswer: false },
+                    { id: 74, category: 'scenarios', question: 'Scenario: Test role-based access for Admin, Manager, and Read-only users.', answer: 'Verify each role can access only permitted pages, APIs, actions, and data. Test direct URL access, hidden buttons, backend authorization, privilege escalation attempts, session changes, and audit logging.', guidance: 'Do not rely only on UI visibility; validate backend enforcement.', showAnswer: false },
+                    { id: 75, category: 'scenarios', question: 'Scenario: Test a mobile responsive web page.', answer: 'Check layout across common breakpoints, navigation menus, touch targets, orientation changes, text readability, image scaling, scrolling, keyboard behavior, browser compatibility, and performance on slower devices.', guidance: 'Mention real device testing plus browser dev tools.', showAnswer: false },
+                    { id: 76, category: 'scenarios', question: 'Scenario: Test notifications for email, SMS, and in-app messages.', answer: 'Validate trigger conditions, recipient accuracy, message content, templates, localization, opt-in/opt-out settings, duplicate prevention, delivery failure handling, timing, and audit history.', guidance: 'Include asynchronous processing and retry behavior.', showAnswer: false },
+                    { id: 77, category: 'scenarios', question: 'Scenario: An API intermittently returns 500 errors. How would you test and investigate?', answer: 'Reproduce with varied data, check request payloads, headers, auth tokens, rate limits, backend logs, response patterns, dependency status, environment health, and whether failures correlate with concurrency or data volume.', guidance: 'Show collaboration with developers and use evidence from logs and repeated runs.', showAnswer: false },
+                    { id: 78, category: 'scenarios', question: 'Scenario: Test a reports page that exports CSV and PDF.', answer: 'Validate filters, date ranges, totals, data accuracy, sorting, permissions, empty reports, large data exports, filename format, CSV encoding, PDF layout, download behavior, and exported data matching UI data.', guidance: 'Data accuracy is more important than only checking that a file downloads.', showAnswer: false },
+                    { id: 79, category: 'scenarios', question: 'Scenario: Test database changes after placing an order.', answer: 'Verify order records, line items, payment status, inventory deduction, timestamps, user mapping, audit entries, transaction rollback on failure, and consistency between UI, API response, and database tables.', guidance: 'Mention using SQL SELECT queries carefully in a test environment.', showAnswer: false },
+                    { id: 80, category: 'scenarios', question: 'Scenario: Test localization for an application supporting English and Spanish.', answer: 'Check translated text, date/time/currency formats, text expansion, right truncation, validation messages, emails, PDFs, language switching, persistence, and fallback behavior for missing translations.', guidance: 'Localization includes formatting and layout, not just translated labels.', showAnswer: false },
+                    { id: 81, category: 'scenarios', question: 'Scenario: Test a two-factor authentication login flow.', answer: 'Cover valid OTP, wrong OTP, expired OTP, resend OTP, maximum attempts, backup codes, device trust, SMS/email delivery delays, session timeout, and bypass attempts through direct URL or API calls.', guidance: 'Emphasize security, expiry, and rate limiting.', showAnswer: false },
+                    { id: 82, category: 'scenarios', question: 'Scenario: Test a shopping cart when inventory changes while the user is checking out.', answer: 'Validate out-of-stock messaging, price or quantity updates, reservation rules, checkout blocking, partial availability, concurrent users, inventory rollback after failed payment, and clear user guidance.', guidance: 'This is a strong concurrency and data consistency scenario.', showAnswer: false },
+                    { id: 83, category: 'scenarios', question: 'Scenario: Test a new build when the test environment is unstable.', answer: 'Run smoke tests first, document blockers, capture environment evidence, separate product defects from environment issues, coordinate with DevOps, use alternate environments if available, and communicate impact on test coverage and timelines.', guidance: 'Shows maturity in risk communication and environment dependency management.', showAnswer: false }
                 ],
 
                 get filteredQuestions() {
@@ -549,6 +607,7 @@
                         case 'selenium': return 'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300';
                         case 'playwright': return 'bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300';
                         case 'demo': return 'bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300';
+                        case 'scenarios': return 'bg-teal-100 dark:bg-teal-900/40 text-teal-700 dark:text-teal-300';
                         default: return 'bg-gray-100 text-gray-700';
                     }
                 },
@@ -568,6 +627,16 @@
             }
         }
 
+        function getInterviewAppData() {
+            const root = document.documentElement;
+            return window.qaInterviewApp ||
+                (window.Alpine && Alpine.$data ? Alpine.$data(root) : null) ||
+                root.__x?.$data ||
+                root._x_dataStack?.[0] ||
+                document.querySelector('body')?.__x?.$data ||
+                null;
+        }
+
         function flashcardPlayer() {
             return {
                 fcCategory: 'all',
@@ -575,10 +644,8 @@
                 flipped: false,
 
                 get activeCards() {
-                    const allQ = Alpine.raw(Alpine.store('questions') || document.querySelector('body').__x?.$data.questions || window.appQuestions || []);
-                    // Fallback to accessing data from parent app context
-                    const appData = document.querySelector('body').__x?.$data;
-                    const questionsList = appData ? appData.questions : [];
+                    const appData = getInterviewAppData();
+                    const questionsList = appData?.questions || window.appQuestions || [];
                     if (this.fcCategory === 'all') return questionsList;
                     return questionsList.filter(q => q.category === this.fcCategory);
                 },
@@ -629,9 +696,9 @@
                 userNotes: {},
 
                 get demoQuestions() {
-                    const appData = document.querySelector('body').__x?.$data;
-                    const questionsList = appData ? appData.questions : [];
-                    return questionsList.filter(q => q.category === 'demo');
+                    const appData = getInterviewAppData();
+                    const questionsList = appData?.questions || window.appQuestions || [];
+                    return questionsList.filter(q => q.category === 'demo' || q.category === 'scenarios');
                 },
 
                 formatTime(sec) {
